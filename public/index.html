@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>古代竹材防蛀模拟系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎋 古代竹材防蛀模拟系统</h1>
+      <p class="subtitle">基于扩散模型与杀虫动力学的数字化仿真</p>
+    </header>
+
+    <div class="main-content">
+      <div class="left-panel">
+        <div class="control-panel">
+          <h2>工艺参数控制</h2>
+          
+          <div class="control-group">
+            <label>
+              <span class="label-text">药液浓度</span>
+              <span class="value-display" id="concentrationValue">5.0%</span>
+            </label>
+            <input type="range" id="concentration" min="1" max="20" step="0.5" value="5">
+            <div class="range-labels">
+              <span>1%</span>
+              <span>20%</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span class="label-text">浸泡时间</span>
+              <span class="value-display" id="soakingTimeValue">120 分钟</span>
+            </label>
+            <input type="range" id="soakingTime" min="30" max="360" step="10" value="120">
+            <div class="range-labels">
+              <span>30分钟</span>
+              <span>360分钟</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span class="label-text">药液温度</span>
+              <span class="value-display" id="temperatureValue">25°C</span>
+            </label>
+            <input type="range" id="temperature" min="5" max="80" step="1" value="25">
+            <div class="range-labels">
+              <span>5°C</span>
+              <span>80°C</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span class="label-text">动画速度</span>
+              <span class="value-display" id="speedValue">1.0x</span>
+            </label>
+            <input type="range" id="speed" min="0.1" max="5" step="0.1" value="1">
+            <div class="range-labels">
+              <span>0.1x</span>
+              <span>5.0x</span>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button id="startBtn" class="btn btn-primary">开始模拟</button>
+            <button id="pauseBtn" class="btn btn-secondary" disabled>暂停</button>
+            <button id="resetBtn" class="btn btn-warning">重置</button>
+          </div>
+
+          <div class="button-group">
+            <button id="saveBtn" class="btn btn-success">保存结果</button>
+            <button id="historyBtn" class="btn btn-info">查看历史</button>
+          </div>
+        </div>
+
+        <div class="result-panel">
+          <h2>实时数据</h2>
+          <div class="metric">
+            <span class="metric-label">模拟时间</span>
+            <span class="metric-value" id="currentTime">0.0 分钟</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">防蛀效果</span>
+            <span class="metric-value" id="preservationEffect">0.0%</span>
+            <div class="progress-bar">
+              <div class="progress-fill" id="effectProgress" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="metric">
+            <span class="metric-label">残留毒性</span>
+            <span class="metric-value" id="residualToxicity">0.0%</span>
+            <div class="progress-bar">
+              <div class="progress-fill toxic" id="toxicityProgress" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="metric">
+            <span class="metric-label">虫卵存活率</span>
+            <span class="metric-value" id="eggSurvival">100.0%</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">平均渗透深度</span>
+            <span class="metric-value" id="penetrationDepth">0.0 mm</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">最大渗透深度</span>
+            <span class="metric-value" id="maxPenetrationDepth">0.0 mm</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">温度与扩散系数</span>
+            <span class="metric-value" id="temperatureInfo" style="font-size:1rem;">25°C | D=0.1200</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">时间穿透因子</span>
+            <span class="metric-value" id="timeInfo" style="font-size:1rem;">时间因子=0.000</span>
+          </div>
+        </div>
+
+        <div class="legend-panel">
+          <h2>图例说明</h2>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #8B4513"></div>
+            <span>竹材</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: linear-gradient(to right, #E8F5E9, #2E7D32)"></div>
+            <span>药液浓度（低→高）</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #F44336"></div>
+            <span>活虫卵</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: #9E9E9E"></div>
+            <span>死虫卵</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: rgba(255,200,50,0.7); border: 2px dashed #FFC832"></div>
+            <span>渗透前沿线</span>
+          </div>
+        </div>
+
+        <div class="ancient-panel">
+          <h2>🏛️ 古代工艺库</h2>
+          <div id="ancientList" class="ancient-list">
+            <p class="loading-text">加载中...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="canvas-container">
+          <h2>竹材浸泡防蛀模拟</h2>
+          <canvas id="simulationCanvas" width="780" height="540"></canvas>
+          <div class="canvas-info">
+            <span id="statusText">就绪 - 调整参数后点击"开始模拟"</span>
+          </div>
+        </div>
+
+        <div class="analysis-panel">
+          <h3>📊 防蛀分析</h3>
+          <div class="analysis-controls">
+            <select id="seasonSelect">
+              <option value="">选择季节</option>
+              <option value="summer">夏季</option>
+              <option value="winter">冬季</option>
+              <option value="spring">春秋季</option>
+            </select>
+            <select id="prioritySelect">
+              <option value="balance">综合平衡</option>
+              <option value="effect">效果优先</option>
+              <option value="safety">安全优先</option>
+            </select>
+            <button id="analysisBtn" class="btn btn-small btn-primary">获取推荐</button>
+            <button id="compareBtn" class="btn btn-small btn-info">对比分析</button>
+            <button id="statsBtn" class="btn btn-small btn-success">查看统计</button>
+          </div>
+          <div id="analysisResult" class="analysis-result">
+            <p class="analysis-empty">点击按钮获取分析建议</p>
+          </div>
+        </div>
+
+        <div class="model-info">
+          <h3>📚 模型原理</h3>
+          <div class="model-details">
+            <p><strong>统一框架：</strong>古代竹材处理由三引擎协同驱动：</p>
+            <code>DiffusionEngine → InsecticideModel → PenetrationTracker</code>
+            <p><strong>扩散引擎：</strong>Fick第二定律 + Arrhenius温度修正：</p>
+            <code>∂C/∂t = D(T) × ∇²C, D(T) = D₀·exp[Ea/R·(1/Tref-1/T)]</code>
+            <p><strong>杀虫引擎：</strong>虫卵灭活与局部浓度和暴露时间相关：</p>
+            <code>存活率 = exp(-k(T) × C_local × t)</code>
+            <p><strong>渗透追踪：</strong>逐列记录渗透前沿深度，历史曲线实时绘制：</p>
+            <code>深度 ∝ √(D·t)，短时浸泡效果显著降低</code>
+            <p>其中 D₀=0.12, Ea_D=25kJ/mol, k₀=0.02, Ea_k=30kJ/mol, Tref=25°C</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="historyModal" class="modal">
+      <div class="modal-content">
+        <span class="close-btn" id="closeModal">&times;</span>
+        <h2>📜 历史记录</h2>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/simulation.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
